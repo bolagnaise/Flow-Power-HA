@@ -964,3 +964,69 @@ def test_current_plan_selection_is_wired_without_exposing_legacy_to_new_entries(
     assert "data[\"import_price\"] = self._calculate_import_price" in coordinator_source
     assert "plan=self.plan" in coordinator_source
     assert '"forecast_rate_ranges"' in sensor_source
+
+
+def test_happy_hour_plus_uses_published_premium_rates_with_same_cap() -> None:
+    from flow_power_ha.const import (
+        CAPPED_EXPORT_PLANS,
+        CURRENT_PLAN_OPTIONS,
+        PLAN_HAPPY_HOUR_PLUS,
+    )
+
+    assert PLAN_HAPPY_HOUR_PLUS in CURRENT_PLAN_OPTIONS
+    assert PLAN_HAPPY_HOUR_PLUS in CAPPED_EXPORT_PLANS
+
+    expected = {"NSW1": 40.0, "SA1": 40.0, "QLD1": 35.0, "VIC1": 35.0, "TAS1": 0.0}
+    for region, premium in expected.items():
+        before_cap = quote_export_rate(
+            plan=PLAN_HAPPY_HOUR_PLUS,
+            region=region,
+            current_time=datetime.fromisoformat("2026-12-01T18:00:00+10:00"),
+            timezone="Australia/Brisbane",
+            exported_this_window_kwh=14.999,
+        )
+        assert before_cap.rate == premium, region
+        assert before_cap.cap_limit_kwh == 15.0
+
+    at_cap = quote_export_rate(
+        plan=PLAN_HAPPY_HOUR_PLUS,
+        region="NSW1",
+        current_time=datetime.fromisoformat("2026-12-01T21:00:00+11:00"),
+        exported_this_window_kwh=15.0,
+    )
+    assert at_cap.rate == 10.0
+    assert at_cap.cap_status == "known"
+
+    unknown = quote_export_rate(
+        plan=PLAN_HAPPY_HOUR_PLUS,
+        region="NSW1",
+        current_time=datetime.fromisoformat("2026-12-01T17:30:00+11:00"),
+    )
+    assert unknown.rate == 10.0
+    assert unknown.rate_max == 40.0
+    assert unknown.cap_status == "unknown"
+
+    outside = quote_export_rate(
+        plan=PLAN_HAPPY_HOUR_PLUS,
+        region="NSW1",
+        current_time=datetime.fromisoformat("2026-12-01T21:30:00+11:00"),
+    )
+    assert outside.rate == 0.0
+    assert outside.cap_status == "not_active"
+
+    # Existing Happy Hour entries keep their original premium.
+    legacy_plan = quote_export_rate(
+        plan=PLAN_HAPPY_HOUR,
+        region="NSW1",
+        current_time=datetime.fromisoformat("2026-12-01T18:00:00+11:00"),
+        exported_this_window_kwh=0.0,
+    )
+    assert legacy_plan.rate == 35.0
+
+
+def test_happy_hour_plus_is_wired_into_plan_selection_and_windows() -> None:
+    config_source = (COMPONENT_ROOT / "config_flow.py").read_text()
+    coordinator_source = (COMPONENT_ROOT / "coordinator.py").read_text()
+
+    assert 'PLAN_HAPPY_HOUR_PLUS: "Happy Hour Plus"' in config_source
+    assert coordinator_source.count("self.plan in CAPPED_EXPORT_PLANS") == 2

@@ -104,9 +104,17 @@ HAPPY_HOUR_END = time(19, 30)    # 7:30 PM
 CONF_PLAN = "plan"
 PLAN_FLOW_HOME = "flow_home"
 PLAN_HAPPY_HOUR = "happy_hour"
+PLAN_HAPPY_HOUR_PLUS = "happy_hour_plus"
 PLAN_4FREE = "4free"
 PLAN_LEGACY_HAPPY_HOUR = "legacy_happy_hour"
-CURRENT_PLAN_OPTIONS = (PLAN_FLOW_HOME, PLAN_HAPPY_HOUR, PLAN_4FREE)
+CURRENT_PLAN_OPTIONS = (
+    PLAN_FLOW_HOME,
+    PLAN_HAPPY_HOUR,
+    PLAN_HAPPY_HOUR_PLUS,
+    PLAN_4FREE,
+)
+# Plans that share the 5:30pm-9:30pm export window with a 15 kWh premium cap.
+CAPPED_EXPORT_PLANS = (PLAN_HAPPY_HOUR, PLAN_HAPPY_HOUR_PLUS, PLAN_4FREE)
 
 # Current-plan windows and caps.
 CURRENT_EXPORT_WINDOW_START = time(17, 30)
@@ -133,6 +141,15 @@ HAPPY_HOUR_PREMIUM_EXPORT_RATES_CENTS = {
     "TAS1": 0.0,
 }
 HAPPY_HOUR_LOWER_EXPORT_RATE_CENTS = 10.0
+# Happy Hour Plus (trial plan, join by 31 Dec 2026): same window, cap and
+# 10 c/kWh lower tier as Happy Hour, with a higher premium in NSW and SA.
+HAPPY_HOUR_PLUS_PREMIUM_EXPORT_RATES_CENTS = {
+    "NSW1": 40.0,
+    "QLD1": 35.0,
+    "SA1": 40.0,
+    "VIC1": 35.0,
+    "TAS1": 0.0,
+}
 FOUR_FREE_PREMIUM_EXPORT_RATES_CENTS = {
     "NSW1": 20.0,
     "QLD1": 20.0,

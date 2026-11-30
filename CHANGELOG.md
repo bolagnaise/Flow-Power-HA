@@ -1,5 +1,13 @@
 # Changelog
 
+## v1.7.4
+
+### Feature: Happy Hour Plus Plan
+
+- Added a **Happy Hour Plus** plan option for Flow Power's upgraded Happy Hour trial plan (#40).
+- It uses the same 5:30pm-9:30pm export window, 15 kWh daily premium cap, 10 c/kWh lower tier, 0 c/kWh outside the window, and optional HA export-counter tracking as Happy Hour.
+- The premium tier is 40 c/kWh in NSW and SA and 35 c/kWh in QLD and VIC, per Flow Power's published Happy Hour Plus rates. The existing Happy Hour plan keeps its 35 c/kWh (30 c/kWh VIC) rates.
+
 ## v1.7.3
 
 ### Fix: Track Capped Export Allowance From an Optional HA Energy Counter

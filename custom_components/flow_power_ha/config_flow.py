@@ -38,6 +38,7 @@ from .const import (
     PLAN_4FREE,
     PLAN_FLOW_HOME,
     PLAN_HAPPY_HOUR,
+    PLAN_HAPPY_HOUR_PLUS,
     PLAN_LEGACY_HAPPY_HOUR,
     REGION_NETWORKS,
 )
@@ -53,6 +54,7 @@ _LOGGER = logging.getLogger(__name__)
 PLAN_LABELS = {
     PLAN_FLOW_HOME: "Flow Home",
     PLAN_HAPPY_HOUR: "Happy Hour",
+    PLAN_HAPPY_HOUR_PLUS: "Happy Hour Plus",
     PLAN_4FREE: "4Free",
     PLAN_LEGACY_HAPPY_HOUR: "Legacy Happy Hour (pre-2026 behaviour)",
 }

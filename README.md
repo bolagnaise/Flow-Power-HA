@@ -8,7 +8,7 @@ A Home Assistant integration for Flow Power electricity pricing sensors, compati
 - **Flow Power API**: Uses an API key to fetch KWatch prices and account values such as PEA, LWAP, and TWAP
 - **Network Tariff (TOU)**: Select your electricity distributor and tariff code — network charges are applied to both current prices and forecasts
 - **PEA Calculation**: Implements Flow Power's Price Efficiency Adjustment formula
-- **Current Flow Power Plans**: Plan-aware import/export pricing for Flow Home, Happy Hour, and 4Free
+- **Current Flow Power Plans**: Plan-aware import/export pricing for Flow Home, Happy Hour, Happy Hour Plus, and 4Free
 - **Optimizer Compatible**: Price forecast sensor with attributes for EMHASS and HAEO
 - **Dynamic TWAP**: Auto-calculated 30-day rolling wholesale average for accurate PEA
 - **ApexCharts Ready**: Pre-built data series for charting actual vs forecast prices
@@ -45,9 +45,10 @@ Select the plan shown on your current Flow Power agreement:
 |------|----------------|----------------|
 | Flow Home | Base rate plus PEA | 2 c/kWh all day |
 | Happy Hour | Base rate plus PEA | 5:30pm-9:30pm; first 15 kWh at 35 c/kWh in NSW/QLD/SA or 30 c/kWh in VIC, then 10 c/kWh |
+| Happy Hour Plus | Base rate plus PEA | 5:30pm-9:30pm; first 15 kWh at 40 c/kWh in NSW/SA or 35 c/kWh in QLD/VIC, then 10 c/kWh |
 | 4Free | First 8 kWh in each separate hour from 11am-3pm is credited back | 5:30pm-9:30pm; first 15 kWh at 20 c/kWh in NSW/QLD/SA or 17 c/kWh in VIC, then 5 c/kWh or 2 c/kWh respectively |
 
-The Web Data API does not currently provide the interval import/export totals needed to know how much of a capped benefit remains. During 4Free import hours the integration therefore reports the gross import price as the safe state. For Happy Hour and 4Free export, you can optionally select your own `kWh`, `energy`, `total_increasing` export counter in the integration options. It snapshots that counter at 5:30pm and subtracts it through the 9:30pm window, including across a restart when the saved baseline is available. Without that validated counter or a saved same-day baseline, the integration reports the guaranteed lower tier. The `rate_min_*`, `rate_max_*`, `rate_is_exact`, `cap_status`, and `uncertainty_reason` attributes expose the full range and why it is uncertain. Forecasts remain conservative because future counter usage is unknown.
+The Web Data API does not currently provide the interval import/export totals needed to know how much of a capped benefit remains. During 4Free import hours the integration therefore reports the gross import price as the safe state. For Happy Hour, Happy Hour Plus, and 4Free export, you can optionally select your own `kWh`, `energy`, `total_increasing` export counter in the integration options. It snapshots that counter at 5:30pm and subtracts it through the 9:30pm window, including across a restart when the saved baseline is available. Without that validated counter or a saved same-day baseline, the integration reports the guaranteed lower tier. The `rate_min_*`, `rate_max_*`, `rate_is_exact`, `cap_status`, and `uncertainty_reason` attributes expose the full range and why it is uncertain. Forecasts remain conservative because future counter usage is unknown.
 
 Entries created before plan selection was added are migrated to **Legacy Happy Hour** so their previous 5:30pm-7:30pm uncapped export behaviour remains unchanged. Choose a current plan from the integration options when ready.
 
@@ -85,7 +86,7 @@ Some valid keys provide prices even when residential-site discovery is temporari
 
 | Option | Default | Description |
 |--------|---------|-------------|
-| Electricity Plan | Flow Home | Flow Home, Happy Hour, or 4Free |
+| Electricity Plan | Flow Home | Flow Home, Happy Hour, Happy Hour Plus, or 4Free |
 | Base Rate | 34.0 c/kWh | Your Flow Power base energy rate (GST inclusive, as per PDS) |
 | PEA Enabled | Yes | Apply Price Efficiency Adjustment |
 | PEA Custom Value | - | Override calculated PEA with fixed value (c/kWh) |

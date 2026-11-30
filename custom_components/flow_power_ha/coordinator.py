@@ -37,7 +37,7 @@ from .const import (
     PRICE_SOURCE_AEMO,
     PRICE_SOURCE_FLOWPOWER,
     PLAN_4FREE,
-    PLAN_HAPPY_HOUR,
+    CAPPED_EXPORT_PLANS,
     PLAN_LEGACY_HAPPY_HOUR,
     UPDATE_INTERVAL_CURRENT,
     UPDATE_INTERVAL_FLOWPOWER,
@@ -153,7 +153,7 @@ class FlowPowerCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         export_boundaries: tuple[tuple[int, int], ...] = ()
         if self.plan == PLAN_LEGACY_HAPPY_HOUR:
             export_boundaries = ((17, 30), (19, 30))
-        elif self.plan in (PLAN_HAPPY_HOUR, PLAN_4FREE):
+        elif self.plan in CAPPED_EXPORT_PLANS:
             export_boundaries = ((17, 30), (21, 30))
 
         for hour, minute in export_boundaries:
@@ -209,7 +209,7 @@ class FlowPowerCoordinator(DataUpdateCoordinator[dict[str, Any]]):
         """Recalculate prices exactly when a selected-plan window changes."""
         _LOGGER.info("Flow Power: %s plan transition update at %s", self.plan, now)
         if (
-            self.plan in (PLAN_HAPPY_HOUR, PLAN_4FREE)
+            self.plan in CAPPED_EXPORT_PLANS
             and now.hour == 17
             and now.minute == 30
         ):

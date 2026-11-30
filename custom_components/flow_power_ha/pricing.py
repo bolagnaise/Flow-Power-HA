@@ -23,12 +23,15 @@ from .const import (
     FOUR_FREE_LOWER_EXPORT_RATES_CENTS,
     FOUR_FREE_PREMIUM_EXPORT_RATES_CENTS,
     HAPPY_HOUR_LOWER_EXPORT_RATE_CENTS,
+    HAPPY_HOUR_PLUS_PREMIUM_EXPORT_RATES_CENTS,
     HAPPY_HOUR_PREMIUM_EXPORT_RATES_CENTS,
     HAPPY_HOUR_END,
     HAPPY_HOUR_START,
     PLAN_4FREE,
     PLAN_FLOW_HOME,
+    CAPPED_EXPORT_PLANS,
     PLAN_HAPPY_HOUR,
+    PLAN_HAPPY_HOUR_PLUS,
     PLAN_LEGACY_HAPPY_HOUR,
 )
 from .flow_power_pricing import FlowPowerPricingContext, calculate_flow_power_pea
@@ -194,8 +197,13 @@ def quote_export_rate(
         return _exact_quote(legacy_rate if active else 0.0, window_active=active)
 
     active = CURRENT_EXPORT_WINDOW_START <= local_time < CURRENT_EXPORT_WINDOW_END
-    if plan == PLAN_HAPPY_HOUR:
-        premium = HAPPY_HOUR_PREMIUM_EXPORT_RATES_CENTS.get(region, 0.0)
+    if plan in (PLAN_HAPPY_HOUR, PLAN_HAPPY_HOUR_PLUS):
+        premium_rates = (
+            HAPPY_HOUR_PLUS_PREMIUM_EXPORT_RATES_CENTS
+            if plan == PLAN_HAPPY_HOUR_PLUS
+            else HAPPY_HOUR_PREMIUM_EXPORT_RATES_CENTS
+        )
+        premium = premium_rates.get(region, 0.0)
         lower = HAPPY_HOUR_LOWER_EXPORT_RATE_CENTS if premium > 0 else 0.0
     elif plan == PLAN_4FREE:
         premium = FOUR_FREE_PREMIUM_EXPORT_RATES_CENTS.get(region, 0.0)
@@ -461,7 +469,7 @@ def calculate_export_price(
     if plan == PLAN_LEGACY_HAPPY_HOUR:
         window_start = HAPPY_HOUR_START
         window_end = HAPPY_HOUR_END
-    elif plan in (PLAN_HAPPY_HOUR, PLAN_4FREE):
+    elif plan in CAPPED_EXPORT_PLANS:
         window_start = CURRENT_EXPORT_WINDOW_START
         window_end = CURRENT_EXPORT_WINDOW_END
     else:
